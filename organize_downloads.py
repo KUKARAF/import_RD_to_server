@@ -44,10 +44,11 @@ Please analyze this filename and suggest:
 1. A corrected filename following the conventions
 2. The appropriate directory path (Movies, TvShows, or root) where it should be placed
 
-Respond with ONLY the path and filename separated by a pipe character (|), nothing else.
+Respond with the path and filename on separate lines. First line: the full path. Second line: the filename.
 
 Example response:
-/mnt/raid/Movies|Movie Name (2021) [1080p].mkv
+/mnt/raid/Movies
+Movie Name (2021) [1080p].mkv
 
 If the file is already correctly named and in the right location, return the same path and filename."""
     
@@ -65,14 +66,14 @@ If the file is already correctly named and in the right location, return the sam
     
     response_content = chat_completion.choices[0].message.content.strip()
     
-    # Parse pipe-separated response
-    parts = response_content.split('|')
-    if len(parts) != 2:
-        raise ValueError(f"LLM response does not contain valid pipe-separated format: {response_content}")
+    # Parse two-line response
+    lines = [line.strip() for line in response_content.split('\n') if line.strip()]
+    if len(lines) < 2:
+        raise ValueError(f"LLM response does not contain two lines: {response_content}")
     
     return {
-        "new_path": parts[0].strip(),
-        "new_filename": parts[1].strip()
+        "new_path": lines[0],
+        "new_filename": lines[1]
     }
 
 def process_single_file(file_id, rd_manager, conventions, auto_delete=False):
