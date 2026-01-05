@@ -51,6 +51,8 @@ Please analyze this filename and suggest:
 1. A corrected filename following the conventions
 2. The appropriate directory path (Movies, TvShows, or root) where it should be placed
 
+IMPORTANT: Do NOT make up any values. If you are unsure about information like IMDb IDs, release years, or quality tags, it's better to omit them than to guess incorrectly. Never invent an IMDb ID.
+
 Respond with the path and filename on separate lines. First line: the full path. Second line: the filename.
 
 Example response:
