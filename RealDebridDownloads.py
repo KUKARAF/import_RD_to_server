@@ -2,12 +2,21 @@
 
 import os
 import requests
+from dotenv import load_dotenv
 from rdapi import RD
 
+# Load environment variables from .env file
+load_dotenv()
 
 class RealDebridDownloads:
-    def __init__(self, api_token):
-        """Initialize with API token"""
+    def __init__(self, api_token=None):
+        """Initialize with API token from .env or parameter"""
+        if api_token is None:
+            api_token = os.getenv('READL_DEBRID_API_TOKEN')
+        
+        if not api_token:
+            raise ValueError("API token must be provided or set in READL_DEBRID_API_TOKEN environment variable")
+            
         os.environ['RD_APITOKEN'] = api_token
         self.rd = RD()
         self.downloads = []
@@ -82,10 +91,8 @@ class RealDebridDownloads:
 
 # Example usage
 if __name__ == "__main__":
-    # Initialize with your API token
-    API_TOKEN = os.getenv('RD_APITOKEN', 'your_token_here')
-    
-    manager = RealDebridDownloads(API_TOKEN)
+    # Initialize without passing token - it will be read from .env
+    manager = RealDebridDownloads()
     
     # Get all file names
     print("Files in account:")
@@ -106,9 +113,3 @@ if __name__ == "__main__":
     
     # Delete a file (uncomment and replace with actual ID)
     # manager.delete_file('file_id_here')
-
-if __name__ == "__main__":
-    manager = RealDebridDownloads('your_api_token')
-    manager.get_file_names()
-    manager.download_file('file_id', save_path='./downloads')
-    #manager.delete_file('file_id')  #
