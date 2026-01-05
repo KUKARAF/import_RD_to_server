@@ -53,8 +53,8 @@ class RealDebridDownloads:
             'host': d.get('host', 'Unknown')
         } for d in self.downloads]
     
-    def download_file(self, file_id, save_path='.'):
-        """Download a file by its ID to specified path"""
+    def download_file(self, file_id, save_path='.', new_filename=None):
+        """Download a file by its ID to specified path with optional new filename"""
         file_info = next((d for d in self.downloads if d['id'] == file_id), None)
         
         if not file_info:
@@ -62,10 +62,13 @@ class RealDebridDownloads:
             return False
         
         download_url = file_info['download']
-        filename = file_info['filename']
+        filename = new_filename if new_filename else file_info['filename']
         filepath = os.path.join(save_path, filename)
         
-        print(f"Downloading {filename}...")
+        # Create directory if it doesn't exist
+        os.makedirs(save_path, exist_ok=True)
+        
+        print(f"Downloading {filename} to {save_path}...")
         response = requests.get(download_url, stream=True)
         
         if response.status_code == 200:
