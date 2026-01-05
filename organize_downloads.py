@@ -44,7 +44,7 @@ Please analyze this filename and suggest:
 1. A corrected filename following the conventions
 2. The appropriate directory path (Movies, TvShows, or root) where it should be placed
 
-Respond in the exact format: new_path|new_filename
+Respond with ONLY the path and filename separated by a pipe character (|), nothing else.
 
 Example response:
 /mnt/raid/Movies|Movie Name (2021) [1080p].mkv
