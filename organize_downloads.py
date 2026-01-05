@@ -53,11 +53,13 @@ Please analyze this filename and suggest:
 
 IMPORTANT: Do NOT make up any values. If you are unsure about information like IMDb IDs, release years, or quality tags, it's better to omit them than to guess incorrectly. Never invent an IMDb ID.
 
+Do not include quality tags like [1080p], [720p], etc. in the filename.
+
 Respond with the path and filename on separate lines. First line: the full path. Second line: the filename.
 
 Example response:
 ./mnt/raid/Movies
-Movie Name (2021) [1080p].mkv
+Movie Name (2021).mkv
 
 If the file is already correctly named and in the right location, return the same path and filename."""
     
