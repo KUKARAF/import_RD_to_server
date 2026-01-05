@@ -16,9 +16,9 @@ if not os.getenv('GROQ_API_KEY'):
 def read_conventions():
     """Read and combine all CONVENTIONS.md files"""
     conventions_paths = [
-        '/mnt/raid/CONVENTIONS.md',
-        '/mnt/raid/Movies/CONVENTIONS.md',
-        '/mnt/raid/TvShows/CONVENTIONS.md'
+        './mnt/raid/CONVENTIONS.md',
+        './mnt/raid/Movies/CONVENTIONS.md',
+        './mnt/raid/TvShows/CONVENTIONS.md'
     ]
     
     combined_conventions = ""
