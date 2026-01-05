@@ -44,17 +44,12 @@ Please analyze this filename and suggest:
 1. A corrected filename following the conventions
 2. The appropriate directory path (Movies, TvShows, or root) where it should be placed
 
-Respond in JSON format with keys:
-- "new_filename": the corrected filename
-- "new_path": the full path where it should be saved (e.g., "/mnt/raid/Movies", "/mnt/raid/TvShows", or "/mnt/raid")
+Respond in the exact format: new_path|new_filename
 
 Example response:
-{{
-  "new_filename": "Movie Name (2021) [1080p].mkv",
-  "new_path": "/mnt/raid/Movies"
-}}
+/mnt/raid/Movies|Movie Name (2021) [1080p].mkv
 
-If the file is already correctly named and in the right location, return the same filename and the current path."""
+If the file is already correctly named and in the right location, return the same path and filename."""
     
     chat_completion = client.chat.completions.create(
         messages=[
@@ -68,16 +63,17 @@ If the file is already correctly named and in the right location, return the sam
         max_tokens=200,
     )
     
-    response_content = chat_completion.choices[0].message.content
+    response_content = chat_completion.choices[0].message.content.strip()
     
-    # Extract JSON from response (in case there's extra text)
-    start = response_content.find('{')
-    end = response_content.rfind('}') + 1
-    if start == -1 or end == 0:
-        raise ValueError(f"LLM response does not contain valid JSON: {response_content}")
+    # Parse pipe-separated response
+    parts = response_content.split('|')
+    if len(parts) != 2:
+        raise ValueError(f"LLM response does not contain valid pipe-separated format: {response_content}")
     
-    json_str = response_content[start:end]
-    return json.loads(json_str)
+    return {
+        "new_path": parts[0].strip(),
+        "new_filename": parts[1].strip()
+    }
 
 def process_single_file(file_id, rd_manager, conventions, auto_delete=False):
     """Process a single file with LLM suggestion and download"""
