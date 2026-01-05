@@ -29,7 +29,9 @@ class RealDebridDownloads:
         page = 1
         while True:
             response = self.rd.downloads.get(limit=100, page=page)
-            if response.status_code != 200:
+            
+            # Check if the response is successful
+            if not response or not response.json():
                 break
             
             data = response.json()
