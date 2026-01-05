@@ -7,6 +7,8 @@ from rdapi import RD
 
 # Load environment variables from .env file
 load_dotenv()
+SLEEP=100 # Delay (ms) between requests - optional, default recommended
+LONG_SLEEP=5000 # Long delay (ms) every 500 requests - optional, default recommended
 
 # Fail-fast: Check for API token immediately after loading .env
 if not os.getenv('READL_DEBRID_API_TOKEN'):
