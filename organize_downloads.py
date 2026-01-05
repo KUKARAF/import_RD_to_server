@@ -24,12 +24,9 @@ def read_conventions():
     combined_conventions = ""
     for path in conventions_paths:
         if os.path.exists(path):
-            try:
-                with open(path, 'r', encoding='utf-8') as f:
-                    content = f.read()
-                    combined_conventions += f"\n\n--- {path} ---\n\n{content}"
-            except Exception as e:
-                print(f"Warning: Could not read {path}: {e}")
+            with open(path, 'r', encoding='utf-8') as f:
+                content = f.read()
+                combined_conventions += f"\n\n--- {path} ---\n\n{content}"
     
     return combined_conventions.strip()
 
@@ -59,39 +56,28 @@ Example response:
 
 If the file is already correctly named and in the right location, return the same filename and the current path."""
     
-    try:
-        chat_completion = client.chat.completions.create(
-            messages=[
-                {
-                    "role": "user",
-                    "content": prompt,
-                }
-            ],
-            model="openai/gpt-oss-20b",
-            temperature=0.1,
-            max_tokens=200,
-        )
-        
-        response_content = chat_completion.choices[0].message.content
-        
-        # Extract JSON from response (in case there's extra text)
-        try:
-            # Try to find JSON in the response
-            start = response_content.find('{')
-            end = response_content.rfind('}') + 1
-            if start != -1 and end != -1:
-                json_str = response_content[start:end]
-                return json.loads(json_str)
-            else:
-                print(f"Warning: Could not parse JSON from LLM response: {response_content}")
-                return None
-        except json.JSONDecodeError as e:
-            print(f"Warning: Invalid JSON from LLM: {e}")
-            print(f"Raw response: {response_content}")
-            return None
-            
-    except Exception as e:
-        print(f"Error calling Groq API: {e}")
+    chat_completion = client.chat.completions.create(
+        messages=[
+            {
+                "role": "user",
+                "content": prompt,
+            }
+        ],
+        model="openai/gpt-oss-20b",
+        temperature=0.1,
+        max_tokens=200,
+    )
+    
+    response_content = chat_completion.choices[0].message.content
+    
+    # Extract JSON from response (in case there's extra text)
+    start = response_content.find('{')
+    end = response_content.rfind('}') + 1
+    if start != -1 and end != -1:
+        json_str = response_content[start:end]
+        return json.loads(json_str)
+    else:
+        print(f"Warning: Could not parse JSON from LLM response: {response_content}")
         return None
 
 def process_single_file(file_id, rd_manager, conventions, auto_delete=False):
@@ -126,11 +112,7 @@ def process_single_file(file_id, rd_manager, conventions, auto_delete=False):
 def main():
     """Main function to organize downloads"""
     # Initialize RealDebridDownloads
-    try:
-        rd_manager = RealDebridDownloads()
-    except Exception as e:
-        print(f"Failed to initialize RealDebridDownloads: {e}")
-        return
+    rd_manager = RealDebridDownloads()
     
     # Read conventions
     print("Reading conventions files...")
