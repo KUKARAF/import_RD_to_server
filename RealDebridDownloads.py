@@ -8,15 +8,15 @@ from rdapi import RD
 # Load environment variables from .env file
 load_dotenv()
 
+# Fail-fast: Check for API token immediately after loading .env
+if not os.getenv('READL_DEBRID_API_TOKEN'):
+    raise EnvironmentError("READL_DEBRID_API_TOKEN environment variable is not set")
+
 class RealDebridDownloads:
-    def __init__(self, api_token=None):
-        """Initialize with API token from .env or parameter"""
-        if api_token is None:
-            api_token = os.getenv('READL_DEBRID_API_TOKEN')
+    def __init__(self):
+        """Initialize with API token from .env"""
+        api_token = os.getenv('READL_DEBRID_API_TOKEN')
         
-        if not api_token:
-            raise ValueError("API token must be provided or set in READL_DEBRID_API_TOKEN environment variable")
-            
         os.environ['RD_APITOKEN'] = api_token
         self.rd = RD()
         self.downloads = []
