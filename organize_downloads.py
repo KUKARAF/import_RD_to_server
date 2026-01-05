@@ -67,7 +67,7 @@ If the file is already correctly named and in the right location, return the sam
                     "content": prompt,
                 }
             ],
-            model="mixtral-8x7b-32768",
+            model="openai/gpt-oss-20b",
             temperature=0.1,
             max_tokens=200,
         )
@@ -142,7 +142,7 @@ def main():
     # Get list of files
     files = rd_manager.get_files()
     if not files:
-        print("No files found in Real-brid account")
+        print("No files found in Real-Debrid account")
         return
     
     print(f"Found {len(files)} files to process")
