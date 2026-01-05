@@ -34,6 +34,13 @@ def get_llm_suggestion(filename, conventions):
     """Get filename correction suggestion from Groq LLM"""
     client = Groq(api_key=os.getenv('GROQ_API_KEY'))
     
+    # Available Groq models:
+    # - openai/gpt-oss-120b
+    # - gpt-oss-20b
+    # - qwen3-32b
+    # - kimi-k2-instruct-0905
+    # - llama-3.3-70b-versatile
+    
     prompt = f"""You are a file organization assistant. The following are the naming conventions for media files:
 
 {conventions}
@@ -59,7 +66,7 @@ If the file is already correctly named and in the right location, return the sam
                 "content": prompt,
             }
         ],
-        model="mixtral-8x7b-32768",
+        model="llama-3.3-70b-versatile",
         temperature=0.1,
         max_tokens=500,
     )
