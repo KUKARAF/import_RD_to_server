@@ -59,12 +59,15 @@ If the file is already correctly named and in the right location, return the sam
                 "content": prompt,
             }
         ],
-        model="openai/gpt-oss-20b",
+        model="mixtral-8x7b-32768",
         temperature=0.1,
-        max_tokens=200,
+        max_tokens=500,
     )
     
     response_content = chat_completion.choices[0].message.content.strip()
+    
+    # Debug: Print the raw response
+    print(f"DEBUG: LLM raw response: '{response_content}'")
     
     # Check for empty response
     if not response_content:
