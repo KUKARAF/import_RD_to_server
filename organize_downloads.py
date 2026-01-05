@@ -16,9 +16,9 @@ if not os.getenv('GROQ_API_KEY'):
 def read_conventions():
     """Read and combine all CONVENTIONS.md files"""
     conventions_paths = [
-        './mnt/raid/CONVENTIONS.md',
-        './mnt/raid/Movies/CONVENTIONS.md',
-        './mnt/raid/TvShows/CONVENTIONS.md'
+        '/mnt/raid/CONVENTIONS.md',
+        '/mnt/raid/Movies/CONVENTIONS.md',
+        '/mnt/raid/TvShows/CONVENTIONS.md'
     ]
     
     combined_conventions = ""
@@ -45,7 +45,6 @@ def get_llm_suggestion(filename, conventions):
 
 {conventions}
 
-The current file is: {filename}
 
 Please analyze this filename and suggest:
 1. A corrected filename following the conventions
@@ -61,7 +60,10 @@ Example response:
 ./mnt/raid/Movies
 Movie Name (2021).mkv
 
-If the file is already correctly named and in the right location, return the same path and filename."""
+
+
+The current file is: {filename}
+"""
     
     chat_completion = client.chat.completions.create(
         messages=[
