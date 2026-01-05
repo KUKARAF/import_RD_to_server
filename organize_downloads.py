@@ -66,6 +66,10 @@ If the file is already correctly named and in the right location, return the sam
     
     response_content = chat_completion.choices[0].message.content.strip()
     
+    # Check for empty response
+    if not response_content:
+        raise ValueError("LLM returned an empty response")
+    
     # Parse two-line response
     lines = [line.strip() for line in response_content.split('\n') if line.strip()]
     if len(lines) < 2:
