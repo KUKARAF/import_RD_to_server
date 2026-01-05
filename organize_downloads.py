@@ -94,6 +94,35 @@ If the file is already correctly named and in the right location, return the sam
         print(f"Error calling Groq API: {e}")
         return None
 
+def process_single_file(file_id, rd_manager, conventions, auto_delete=False):
+    """Process a single file with LLM suggestion and download"""
+    file_info = next((f for f in rd_manager.get_files() if f['id'] == file_id), None)
+    if not file_info:
+        return False, "File not found"
+
+    current_filename = file_info['filename']
+    suggestion = get_llm_suggestion(current_filename, conventions)
+    if not suggestion:
+        return False, "Failed to get LLM suggestion"
+
+    new_filename = suggestion.get('new_filename', current_filename)
+    new_path = suggestion.get('new_path', '/mnt/raid')
+
+    if new_filename == current_filename and new_path == '/mnt/raid':
+        return True, "No changes needed"
+
+    # Download the file
+    success = rd_manager.download_file(file_id, save_path=new_path, new_filename=new_filename)
+    if not success:
+        return False, "Download failed"
+
+    # Delete from Real-Debrid if auto_delete is True
+    if auto_delete:
+        rd_manager.delete_file(file_id)
+        return True, f"Downloaded to {new_path}/{new_filename} and deleted from RD"
+    else:
+        return True, f"Downloaded to {new_path}/{new_filename}"
+
 def main():
     """Main function to organize downloads"""
     # Initialize RealDebridDownloads
@@ -113,7 +142,7 @@ def main():
     # Get list of files
     files = rd_manager.get_files()
     if not files:
-        print("No files found in Real-Debrid account")
+        print("No files found in Real-brid account")
         return
     
     print(f"Found {len(files)} files to process")

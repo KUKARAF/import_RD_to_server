@@ -2,3 +2,4 @@ requests
 python-dotenv
 rd_api_py
 groq
+flask
