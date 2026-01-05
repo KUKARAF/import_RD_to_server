@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 import os
-from flask import Flask, render_template_string, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash
 from RealDebridDownloads import RealDebridDownloads
 from organize_downloads import read_conventions, process_single_file
 
@@ -9,70 +9,38 @@ app = Flask(__name__)
 app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'default-secret-key-change-this')
 
 # Initialize RealDebridDownloads and conventions at startup
-rd_manager = RealDebridDownloads()
-conventions = read_conventions()
+try:
+    rd_manager = RealDebridDownloads()
+    conventions = read_conventions()
+except EnvironmentError as e:
+    print(f"Error initializing RealDebridDownloads: {e}")
+    rd_manager = None
+    conventions = None
+except Exception as e:
+    print(f"Unexpected error during initialization: {e}")
+    rd_manager = None
+    conventions = None
 
 @app.route('/')
 def index():
-    files = rd_manager.get_files()
-    return render_template_string('''
-    <!doctype html>
-    <html>
-    <head>
-        <title>Real-Debrid Organizer</title>
-        <style>
-            body { font-family: Arial, sans-serif; margin: 20px; }
-            table { border-collapse: collapse; width: 100%; }
-            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-            th { background-color: #4CAF50; color: white; }
-            tr:nth-child(even) { background-color: #f2f2f2; }
-            button { background-color: #008CBA; color: white; padding: 5px 10px; border: none; cursor: pointer; }
-            button:hover { background-color: #005f73; }
-            .flash { padding: 10px; margin-bottom: 10px; border-radius: 5px; }
-            .flash.success { background-color: #d4edda; color: #155724; }
-            .flash.error { background-color: #f8d7da; color: #721c24; }
-        </style>
-    </head>
-    <body>
-        <h1>Real-Debrid Files</h1>
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="flash {{ category }}">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-        <table>
-            <tr>
-                <th>Filename</th>
-                <th>Size (bytes)</th>
-                <th>Host</th>
-                <th>Action</th>
-            </tr>
-            {% for file in files %}
-            <tr>
-                <td>{{ file.filename }}</td>
-                <td>{{ "{:,}".format(file.filesize) }}</td>
-                <td>{{ file.host }}</td>
-                <td>
-                    <form action="{{ url_for('import_file', file_id=file.id) }}" method="post" style="display: inline;">
-                        <button type="submit">Import</button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </table>
-    </body>
-    </html>
-    ''', files=files)
+    if not rd_manager or not conventions:
+        flash("Error: RealDebridDownloads not initialized properly. Check your API token.", "error")
+        files = []
+    else:
+        files = rd_manager.get_files()
+    
+    return render_template('index.html', files=files)
 
 @app.route('/import/<file_id>', methods=['POST'])
 def import_file(file_id):
-    try:
-        message = process_single_file(file_id, rd_manager, conventions, auto_delete=False)
-        flash(f"Success: {message}", "success")
-    except Exception as e:
-        flash(f"Error: {str(e)}", "error")
+    if not rd_manager or not conventions:
+        flash("Error: RealDebridDownloads not initialized properly.", "error")
+    else:
+        try:
+            message = process_single_file(file_id, rd_manager, conventions, auto_delete=False)
+            flash(f"Success: {message}", "success")
+        except Exception as e:
+            flash(f"Error: {str(e)}", "error")
 
     return redirect(url_for('index'))
 
