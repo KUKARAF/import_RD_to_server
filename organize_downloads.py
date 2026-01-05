@@ -54,7 +54,7 @@ Please analyze this filename and suggest:
 Respond with the path and filename on separate lines. First line: the full path. Second line: the filename.
 
 Example response:
-/mnt/raid/Movies
+./mnt/raid/Movies
 Movie Name (2021) [1080p].mkv
 
 If the file is already correctly named and in the right location, return the same path and filename."""
