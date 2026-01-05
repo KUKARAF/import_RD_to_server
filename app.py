@@ -9,19 +9,11 @@ app = Flask(__name__)
 app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'default-secret-key-change-this')
 
 # Initialize RealDebridDownloads and conventions at startup
-try:
-    rd_manager = RealDebridDownloads()
-except Exception as e:
-    print(f"Failed to initialize RealDebridDownloads: {e}")
-    rd_manager = None
-
+rd_manager = RealDebridDownloads()
 conventions = read_conventions()
 
 @app.route('/')
 def index():
-    if rd_manager is None:
-        return "Error: RealDebridDownloads not initialized. Check your API token.", 500
-
     files = rd_manager.get_files()
     return render_template_string('''
     <!doctype html>
@@ -76,15 +68,11 @@ def index():
 
 @app.route('/import/<file_id>', methods=['POST'])
 def import_file(file_id):
-    if rd_manager is None:
-        flash("RealDebridDownloads not initialized", "error")
-        return redirect(url_for('index'))
-
-    success, message = process_single_file(file_id, rd_manager, conventions, auto_delete=False)
-    if success:
+    try:
+        message = process_single_file(file_id, rd_manager, conventions, auto_delete=False)
         flash(f"Success: {message}", "success")
-    else:
-        flash(f"Error: {message}", "error")
+    except Exception as e:
+        flash(f"Error: {str(e)}", "error")
 
     return redirect(url_for('index'))
 
